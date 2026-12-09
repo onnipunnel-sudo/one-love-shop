@@ -1,54 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+  --ol-bg: #09090b;
+  --ol-panel: #121216;
+  --ol-panel-2: #19191f;
+  --ol-gold: #d9b85b;
+  --ol-gold-bright: #f0d88b;
+  --ol-purple: #7139b8;
+  --ol-border: rgba(217,184,91,.18);
+}
+
+html { scroll-behavior: smooth; background: var(--ol-bg); }
 body {
-  background-color: #0d0d0f;
-  color: #f5f5f5;
+  background:
+    radial-gradient(ellipse at 50% -18rem, rgba(105,55,155,.16), transparent 55%),
+    var(--ol-bg);
+  color: #f6f2e9;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+h1,h2,h3,.font-serif { font-family: 'Playfair Display', Georgia, serif; }
+::selection { background: rgba(217,184,91,.35); color: white; }
+main { animation: ol-page-in .55s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ol-page-in { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
 
-/* subtle page fade-in */
-@keyframes pageIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+a, button, input, select { -webkit-tap-highlight-color: transparent; }
+button, a[class*="bg-gradient"], a[class*="rounded"] {
+  transition: transform .22s ease, border-color .22s ease, background-color .22s ease, box-shadow .22s ease, opacity .22s ease;
 }
-main {
-  animation: pageIn 0.35s ease-out;
-}
+button:active { transform: scale(.975); }
+img { background-color: #19191f; }
+:focus-visible { outline: 2px solid var(--ol-gold-bright); outline-offset: 3px; }
 
-/* tactile press on all buttons and links styled as buttons */
-button, a[class*="bg-gradient"], a[class*="bg-[#25D366]"] {
-  transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+/* Global premium surfaces for the existing pages and admin panel. */
+.bg-ink { background-color: var(--ol-bg) !important; }
+.bg-ink-soft { background-color: #101014 !important; }
+.bg-ink-card { background: linear-gradient(145deg, #19191f, #111115) !important; }
+[class*="ring-royal"] { --tw-ring-color: rgba(145,92,207,.25) !important; }
+.rounded-xl { border-radius: 1.05rem; }
+input, select, textarea {
+  border-radius: .7rem !important;
+  background-color: #17171d !important;
 }
-button:active {
-  transform: scale(0.97);
-}
-
-/* gold glow on primary CTAs */
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(217,184,91,.10); }
 a[class*="from-gold"], button[class*="from-gold"] {
-  box-shadow: 0 2px 14px rgba(212, 175, 55, 0.25);
+  box-shadow: 0 5px 22px rgba(217,184,91,.17);
 }
 a[class*="from-gold"]:hover, button[class*="from-gold"]:hover {
-  box-shadow: 0 4px 22px rgba(212, 175, 55, 0.4);
+  box-shadow: 0 8px 30px rgba(217,184,91,.29);
+  transform: translateY(-1px);
 }
+footer { background: linear-gradient(180deg, #101014, #0b0b0e) !important; }
 
-/* image shimmer while loading */
-img {
-  background-color: #141416;
+/* Product cards: restrained luxury, crisp image treatment, subtle lift. */
+a.group.flex.flex-col {
+  border: 1px solid rgba(217,184,91,.12);
+  background: linear-gradient(155deg, #1a1a20, #111115) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.18);
 }
+a.group.flex.flex-col:hover {
+  border-color: rgba(217,184,91,.55);
+  box-shadow: 0 18px 42px rgba(0,0,0,.38), 0 0 24px rgba(217,184,91,.08);
+}
+a.group.flex.flex-col img { transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
+a.group.flex.flex-col:hover img { filter: saturate(1.06); }
 
-/* thin gold-purple scrollbar for the luxury feel */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 8px;
+/* Header and navigation. */
+header { backdrop-filter: blur(18px); }
+header > div:first-child { background: #0d0d10 !important; }
+header .border-b { border-color: rgba(217,184,91,.17) !important; }
+header nav { background: rgba(13,13,16,.92); }
+header nav a { position: relative; padding-bottom: .25rem; }
+header nav a::after {
+  content: ''; position: absolute; left: 0; right: 100%; bottom: 0;
+  height: 1px; background: var(--ol-gold); transition: right .25s ease;
 }
-::-webkit-scrollbar-track {
-  background: #141416;
+header nav a:hover::after { right: 0; }
+
+/* Bottom bar now reserves space and feels like a floating mobile dock. */
+body { padding-bottom: env(safe-area-inset-bottom); }
+nav.fixed.inset-x-0.bottom-0 {
+  background: rgba(13,13,16,.94) !important;
+  border-top: 1px solid rgba(217,184,91,.2) !important;
+  box-shadow: 0 -12px 35px rgba(0,0,0,.28);
+  padding-bottom: env(safe-area-inset-bottom);
 }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #d4af37, #7c3aed);
-  border-radius: 6px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #d4af37;
+nav.fixed.inset-x-0.bottom-0 a { min-height: 58px; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 9px; height: 8px; }
+::-webkit-scrollbar-track { background: #101014; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #d9b85b, #7139b8); border-radius: 9px; }
+::-webkit-scrollbar-thumb:hover { background: #e8cb79; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
