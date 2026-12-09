@@ -3,6 +3,7 @@ import { CartProvider } from '@/lib/cart';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
+import { BackToTop } from '@/components/BackToTop';
 import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 import { SupportChat } from '@/components/SupportChat';
 import { OrderNotifier } from '@/components/OrderNotifier';
@@ -109,10 +110,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-ink text-neutral-100 antialiased">
         <CartProvider>
+          <a href="#main" className="ol-skip">Skip to content</a>
           <Header />
-          <main className="mx-auto max-w-7xl px-4 pb-24">{children}</main>
+          <main id="main" className="mx-auto max-w-7xl px-4 pb-24">{children}</main>
           <Footer />
           <BottomNav />
+          <BackToTop />
           <WhatsAppFloat />
           <SupportChat />
           <OrderNotifier />

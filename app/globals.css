@@ -13,6 +13,12 @@
   --ol-gold-bright: #f0d88b;
   --ol-purple: #7139b8;
   --ol-border: rgba(217,184,91,.18);
+  /* Motion language — Premium personality (motion-art-direction skill):
+     one easing family, 350-600ms, no overshoot, 60ms stagger. */
+  --ol-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ol-dur-micro: 350ms;
+  --ol-dur: 450ms;
+  --ol-dur-slow: 600ms;
 }
 
 html { scroll-behavior: smooth; background: var(--ol-bg); }
@@ -26,12 +32,12 @@ body {
 }
 h1,h2,h3,.font-serif { font-family: 'Playfair Display', Georgia, serif; }
 ::selection { background: rgba(217,184,91,.35); color: white; }
-main { animation: ol-page-in .55s cubic-bezier(.2,.7,.2,1) both; }
+main { animation: ol-page-in .55s var(--ol-ease) both; }
 @keyframes ol-page-in { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
 
 a, button, input, select { -webkit-tap-highlight-color: transparent; }
 button, a[class*="bg-gradient"], a[class*="rounded"] {
-  transition: transform .22s ease, border-color .22s ease, background-color .22s ease, box-shadow .22s ease, opacity .22s ease;
+  transition: transform var(--ol-dur-micro) var(--ol-ease), border-color var(--ol-dur-micro) var(--ol-ease), background-color var(--ol-dur-micro) var(--ol-ease), box-shadow var(--ol-dur-micro) var(--ol-ease), opacity var(--ol-dur-micro) var(--ol-ease);
 }
 button:active { transform: scale(.975); }
 img { background-color: #19191f; }
@@ -68,7 +74,7 @@ a.group.flex.flex-col:hover {
   border-color: rgba(217,184,91,.55);
   box-shadow: 0 18px 42px rgba(0,0,0,.38), 0 0 24px rgba(217,184,91,.08);
 }
-a.group.flex.flex-col img { transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
+a.group.flex.flex-col img { transition: transform var(--ol-dur-slow) var(--ol-ease), filter var(--ol-dur) var(--ol-ease), opacity var(--ol-dur) var(--ol-ease); }
 a.group.flex.flex-col:hover img { filter: saturate(1.06); }
 
 /* Header and navigation. */
@@ -79,7 +85,7 @@ header nav { background: rgba(13,13,16,.92); }
 header nav a { position: relative; padding-bottom: .25rem; }
 header nav a::after {
   content: ''; position: absolute; left: 0; right: 100%; bottom: 0;
-  height: 1px; background: var(--ol-gold); transition: right .25s ease;
+  height: 1px; background: var(--ol-gold); transition: right var(--ol-dur-micro) var(--ol-ease);
 }
 header nav a:hover::after { right: 0; }
 
@@ -101,4 +107,50 @@ nav.fixed.inset-x-0.bottom-0 a { min-height: 58px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Scroll reveal (components/Reveal.tsx) — support tier: small travel, one ease. */
+.ol-reveal {
+  transition: opacity 550ms var(--ol-ease), transform 550ms var(--ol-ease);
+  will-change: opacity, transform;
+}
+.ol-reveal-hidden { opacity: 0; transform: translateY(18px); }
+
+/* Hero — the one wow moment: ambient gradient drift (texture tier, subliminal)
+   plus a staggered text entrance (60-90ms rhythm). */
+@keyframes ol-hero-drift {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1.04); }
+  to   { transform: translate3d(2.5%, 2%, 0) scale(1.1); }
+}
+.ol-hero-drift { animation: ol-hero-drift 18s ease-in-out infinite alternate; }
+@keyframes ol-hero-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ol-hero-in { animation: ol-hero-in 600ms var(--ol-ease) both; }
+
+/* Product image skeleton shimmer while the photo loads. */
+@keyframes ol-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+.ol-shimmer {
+  background: linear-gradient(100deg, #1b1b21 40%, #26242e 50%, #1b1b21 60%);
+  background-size: 200% 100%;
+  animation: ol-shimmer 1.6s linear infinite;
+}
+
+/* Skip link for keyboard users. */
+.ol-skip {
+  position: fixed; left: 1rem; top: -4rem; z-index: 60;
+  border-radius: 999px; background: var(--ol-gold); color: #171219;
+  padding: .6rem 1.1rem; font-size: .8rem; font-weight: 700;
+  transition: top var(--ol-dur-micro) var(--ol-ease);
+}
+.ol-skip:focus-visible { top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ol-reveal, .ol-reveal-hidden { opacity: 1 !important; transform: none !important; }
+  .ol-hero-drift, .ol-hero-in, .ol-shimmer { animation: none !important; }
+  html { scroll-behavior: auto; }
 }

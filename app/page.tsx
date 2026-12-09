@@ -10,6 +10,8 @@ import { HeroCarousel } from '@/components/HeroCarousel';
 import { Countdown } from '@/components/Countdown';
 import { ProductCard } from '@/components/ProductCard';
 import { CATEGORIES } from '@/components/Header';
+import { Reveal } from '@/components/Reveal';
+import { TrustStrip } from '@/components/TrustStrip';
 import { loadDb } from '@/lib/store';
 
 function HomeInner() {
@@ -104,7 +106,7 @@ function HomeInner() {
     <div className="py-4">
       {/* Announcement banner (editable in admin settings) */}
       {db.settings.announcement && (
-        <div className="mb-4 rounded-md bg-gradient-to-r from-gold-dark via-gold to-gold-dark px-4 py-2 text-center text-sm font-semibold text-black">
+        <div className="mb-4 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark px-4 py-2.5 text-center text-sm font-semibold tracking-wide text-black shadow-[0_10px_30px_rgba(217,184,91,.18)]">
           {db.settings.announcement}
         </div>
       )}
@@ -141,6 +143,8 @@ function HomeInner() {
         <HeroCarousel />
       </div>
 
+      <TrustStrip />
+
       {browsing ? (
         /* ── Search / category results ── */
         <section className="mt-8">
@@ -153,8 +157,10 @@ function HomeInner() {
             <p className="text-neutral-400">No products found. Try another search or clear filters.</p>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {filtered.map((p) => (
-                <ProductCard key={p.id} p={p} />
+              {filtered.map((p, i) => (
+                <Reveal key={p.id} delay={(i % 5) * 60} className="h-full">
+                  <ProductCard p={p} />
+                </Reveal>
               ))}
             </div>
           )}
@@ -163,6 +169,7 @@ function HomeInner() {
         <>
           {/* ── Flash Sale ── */}
           {flash.length > 0 && (
+            <Reveal>
             <section className="mt-8 overflow-hidden rounded-xl bg-gradient-to-r from-royal via-[#3b1470] to-ink ring-1 ring-gold/40">
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
                 <div className="flex items-center gap-2">
@@ -178,23 +185,31 @@ function HomeInner() {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 px-4 pb-4 sm:grid-cols-3 sm:px-6 lg:grid-cols-5">
-                {flash.map((p) => (
-                  <ProductCard key={p.id} p={p} />
+                {flash.map((p, i) => (
+                  <Reveal key={p.id} delay={(i % 5) * 60} className="h-full">
+                    <ProductCard p={p} />
+                  </Reveal>
                 ))}
               </div>
             </section>
+            </Reveal>
           )}
 
           {/* ── Just For You (Daraz signature grid) ── */}
-          <section className="mt-8">
-            <h2 className="mb-4 text-xl font-bold text-gold">✨ Just For You</h2>
+          <Reveal>
+          <section className="mt-10">
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.32em] text-[#e5c66e]/80">Chosen for you</p>
+            <h2 className="mb-4 font-serif text-2xl font-semibold text-gold">Just For You</h2>
             {filterBar}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {justForYou.map((p) => (
-                <ProductCard key={p.id} p={p} />
+              {justForYou.map((p, i) => (
+                <Reveal key={p.id} delay={(i % 5) * 60} className="h-full">
+                  <ProductCard p={p} />
+                </Reveal>
               ))}
             </div>
           </section>
+          </Reveal>
         </>
       )}
     </div>
