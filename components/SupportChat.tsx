@@ -81,7 +81,7 @@ export function SupportChat() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label="Chat with AI assistant"
-        className="fixed bottom-36 right-5 z-50 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-royal-deep to-black shadow-lg shadow-royal/40 ring-2 ring-gold transition-transform hover:scale-110"
+        className="fixed bottom-[13.75rem] right-5 z-50 lg:bottom-36 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-royal-deep to-black shadow-lg shadow-royal/40 ring-2 ring-gold transition-transform hover:scale-110"
       >
         {open ? (
           <span className="text-2xl text-white">✕</span>

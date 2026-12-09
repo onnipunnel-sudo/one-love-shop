@@ -36,10 +36,10 @@ export function Footer() {
         <div>
           <div className="mb-4 text-xs font-bold uppercase tracking-[.22em] text-gold">Customer Care</div>
           <ul className="space-y-2.5 text-sm text-neutral-400">
-            <li>Help Center</li>
-            <li><Link href="/track" className="inline-block transition duration-[350ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:translate-x-0.5 hover:text-gold">📦 Track Your Order</Link></li>
-            <li><Link href="/returns/" className="inline-block transition duration-[350ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:translate-x-0.5 hover:text-gold">Returns & Refunds</Link></li>
-            <li>Privacy Policy</li>
+            <li><Link href="/track" className="inline-flex min-h-[36px] items-center transition duration-[350ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:translate-x-0.5 hover:text-gold">Help &amp; Order Tracking</Link></li>
+            <li><Link href="/track" className="inline-flex min-h-[36px] items-center transition duration-[350ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:translate-x-0.5 hover:text-gold">📦 Track Your Order</Link></li>
+            <li><Link href="/returns/" className="inline-flex min-h-[36px] items-center transition duration-[350ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:translate-x-0.5 hover:text-gold">Returns & Refunds</Link></li>
+            <li><Link href="/promo/" className="inline-flex min-h-[36px] items-center transition duration-[350ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:translate-x-0.5 hover:text-gold">Special Offers</Link></li>
           </ul>
         </div>
       </div>

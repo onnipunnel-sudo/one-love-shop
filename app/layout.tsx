@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { CartProvider } from '@/lib/cart';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -7,6 +7,7 @@ import { BackToTop } from '@/components/BackToTop';
 import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 import { SupportChat } from '@/components/SupportChat';
 import { OrderNotifier } from '@/components/OrderNotifier';
+import { CloudSync } from '@/components/CloudSync';
 import './globals.css';
 
 const SITE_URL = 'https://one-love-shop.vercel.app';
@@ -66,9 +67,15 @@ export const metadata: Metadata = {
   verification: { google: 'JF18x-6SjXWAHZAQ_h2nU4APsS5iDsJyLpxBXJ7wTxE' },
 };
 
+export const viewport: Viewport = {
+  themeColor: '#0d0d10',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 const orgJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': ['Organization', 'Store'],
   name: 'ONE LOVE',
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
@@ -79,6 +86,15 @@ const orgJsonLd = {
     '@type': 'PostalAddress',
     addressLocality: 'Akkaraipattu',
     addressCountry: 'LK',
+  },
+  priceRange: 'Rs. 990 - Rs. 9,990',
+  currenciesAccepted: 'LKR',
+  paymentAccepted: 'Cash on Delivery, Bank Transfer',
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '09:00',
+    closes: '21:00',
   },
   sameAs: [],
 };
@@ -99,6 +115,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
@@ -119,6 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <WhatsAppFloat />
           <SupportChat />
           <OrderNotifier />
+          <CloudSync />
         </CartProvider>
       </body>
     </html>

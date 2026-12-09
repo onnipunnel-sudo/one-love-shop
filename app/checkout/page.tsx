@@ -7,6 +7,8 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useCart } from '@/lib/cart';
 import { validateCoupon } from '@/lib/coupon';
 import { Order, SHOP_WHATSAPP, deliveryFeeFor, loadDb, money, saveDb, uid } from '@/lib/store';
+import { FreeDeliveryBar, TrustBadges } from '@/components/FreeDeliveryBar';
+import { pushOrderToCloud } from '@/lib/cloud';
 
 // Builds the wa.me link that sends the full order to the shop's WhatsApp.
 function waUrlFor(o: Order): string {
@@ -41,6 +43,7 @@ function CheckoutInner() {
   const [giftMessage, setGiftMessage] = useState('');
   const [placed, setPlaced] = useState<Order | null>(null);
   const [error, setError] = useState('');
+  const [fieldErr, setFieldErr] = useState<Record<string, string>>({});
 
   const products = useMemo(() => new Map(db.products.map((p) => [p.id, p])), [db]);
 
@@ -53,8 +56,19 @@ function CheckoutInner() {
   const total = Math.max(0, subtotal - discount + deliveryFee + giftWrapFee);
 
   const placeOrder = () => {
-    if (!name.trim() || !phone.trim() || !address.trim() || !city.trim()) {
-      setError('Please fill in your name, phone, address and city.');
+    const errs: Record<string, string> = {};
+    if (name.trim().length < 2) errs.name = 'Please enter your full name.';
+    const digits = phone.replace(/[^0-9]/g, '');
+    if (!/^(0\d{9}|94\d{9})$/.test(digits)) errs.phone = 'Enter a valid Sri Lanka number, e.g. 075 123 4567.';
+    if (whatsapp.trim() && !/^(0\d{9}|94\d{9})$/.test(whatsapp.replace(/[^0-9]/g, '')))
+      errs.whatsapp = 'Enter a valid WhatsApp number, or leave it empty.';
+    if (address.trim().length < 8) errs.address = 'Please enter your full delivery address.';
+    if (!city.trim()) errs.city = 'Please enter your city.';
+    setFieldErr(errs);
+    if (Object.keys(errs).length) {
+      setError('Please check the highlighted fields.');
+      const first = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+      first?.focus();
       return;
     }
     if (lines.length === 0) {
@@ -86,6 +100,8 @@ function CheckoutInner() {
     };
     const next = { ...db, orders: [order, ...db.orders] };
     saveDb(next);
+    // Cloud order append (fire-and-forget; local + WhatsApp still work offline)
+    pushOrderToCloud(order).catch(() => {});
     setDb(next);
     clear();
     setPlaced(order);
@@ -131,37 +147,54 @@ function CheckoutInner() {
   }
 
   const inputCls =
-    'h-11 w-full rounded-md bg-ink-card px-3 text-sm text-neutral-100 outline-none ring-1 ring-royal/20 placeholder:text-neutral-500 focus:ring-gold';
+    'h-12 w-full rounded-2xl bg-[#17171c] px-3.5 text-sm text-neutral-100 outline-none ring-1 ring-white/10 placeholder:text-neutral-500 focus:ring-[#d9b85b] aria-[invalid=true]:ring-rose-400/70';
 
   return (
     <div className="py-6">
-      <h1 className="mb-6 text-2xl font-bold text-gold">Checkout</h1>
+      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.32em] text-[#e5c66e]/80">Secure checkout</p>
+      <h1 className="mb-6 font-serif text-3xl font-semibold text-[#f0d88b]">Checkout</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           {/* Customer details */}
-          <section className="rounded-lg bg-ink-card p-5 ring-1 ring-royal/20">
+          <section className="rounded-3xl border border-white/[0.07] bg-gradient-to-b from-[#17171d] to-[#111115] p-5">
             <div className="mb-4 text-sm font-bold uppercase tracking-wider text-gold">
               Delivery Details
             </div>
-            <div className="space-y-3">
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name *" className={inputCls} />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone number *" className={inputCls} />
-                <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="WhatsApp number" className={inputCls} />
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="co-name" className="mb-1.5 block text-xs font-semibold tracking-wide text-neutral-300">Full name *</label>
+                <input id="co-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Fathima Rizwan" aria-invalid={!!fieldErr.name} aria-describedby={fieldErr.name ? 'co-name-err' : undefined} className={inputCls} />
+                {fieldErr.name && <p id="co-name-err" className="mt-1.5 text-xs text-rose-300">{fieldErr.name}</p>}
               </div>
-              <textarea
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Delivery address * (street, house no.)"
-                rows={2}
-                className="w-full rounded-md bg-ink-card px-3 py-2.5 text-sm text-neutral-100 outline-none ring-1 ring-royal/20 placeholder:text-neutral-500 focus:ring-gold"
-              />
-              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City *" className={inputCls} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="co-phone" className="mb-1.5 block text-xs font-semibold tracking-wide text-neutral-300">Phone number *</label>
+                  <input id="co-phone" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="075 123 4567" aria-invalid={!!fieldErr.phone} aria-describedby={fieldErr.phone ? 'co-phone-err' : undefined} className={inputCls} />
+                  {fieldErr.phone && <p id="co-phone-err" className="mt-1.5 text-xs text-rose-300">{fieldErr.phone}</p>}
+                </div>
+                <div>
+                  <label htmlFor="co-wa" className="mb-1.5 block text-xs font-semibold tracking-wide text-neutral-300">WhatsApp number <span className="font-normal text-neutral-500">(optional)</span></label>
+                  <input id="co-wa" autoComplete="tel" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Same as phone if empty" aria-invalid={!!fieldErr.whatsapp} aria-describedby={fieldErr.whatsapp ? 'co-wa-err' : undefined} className={inputCls} />
+                  {fieldErr.whatsapp && <p id="co-wa-err" className="mt-1.5 text-xs text-rose-300">{fieldErr.whatsapp}</p>}
+                </div>
+              </div>
+              <div>
+                <label htmlFor="co-address" className="mb-1.5 block text-xs font-semibold tracking-wide text-neutral-300">Delivery address *</label>
+                <textarea id="co-address" autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)}
+                  placeholder="House no., street, area" rows={2} aria-invalid={!!fieldErr.address} aria-describedby={fieldErr.address ? 'co-address-err' : undefined}
+                  className="w-full rounded-2xl bg-[#17171c] px-3.5 py-3 text-sm text-neutral-100 outline-none ring-1 ring-white/10 placeholder:text-neutral-500 focus:ring-[#d9b85b]" />
+                {fieldErr.address && <p id="co-address-err" className="mt-1.5 text-xs text-rose-300">{fieldErr.address}</p>}
+              </div>
+              <div>
+                <label htmlFor="co-city" className="mb-1.5 block text-xs font-semibold tracking-wide text-neutral-300">City *</label>
+                <input id="co-city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Akkaraipattu" aria-invalid={!!fieldErr.city} aria-describedby={fieldErr.city ? 'co-city-err' : undefined} className={inputCls} />
+                {fieldErr.city && <p id="co-city-err" className="mt-1.5 text-xs text-rose-300">{fieldErr.city}</p>}
+              </div>
             </div>
           </section>
 
           {/* Payment methods */}
-          <section className="rounded-lg bg-ink-card p-5 ring-1 ring-royal/20">
+          <section className="rounded-3xl border border-white/[0.07] bg-gradient-to-b from-[#17171d] to-[#111115] p-5">
             <div className="mb-4 text-sm font-bold uppercase tracking-wider text-gold">
               Payment Method
             </div>
@@ -190,7 +223,7 @@ function CheckoutInner() {
           </section>
 
           {/* Gift wrapping */}
-          <section className="rounded-lg bg-ink-card p-5 ring-1 ring-royal/20">
+          <section className="rounded-3xl border border-white/[0.07] bg-gradient-to-b from-[#17171d] to-[#111115] p-5">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
@@ -219,12 +252,13 @@ function CheckoutInner() {
             )}
           </section>
 
-          {error && <div className="rounded-md bg-red-900/30 p-3 text-sm text-red-300">{error}</div>}
+          {error && <div role="alert" className="rounded-2xl border border-rose-400/30 bg-rose-950/40 p-3.5 text-sm text-rose-200">{error}</div>}
         </div>
 
         {/* Summary */}
-        <aside className="h-fit rounded-lg bg-ink-card p-5 ring-1 ring-royal/20">
-          <div className="mb-4 text-sm font-bold uppercase tracking-wider text-gold">Order Summary</div>
+        <aside className="h-fit rounded-3xl border border-[#d9b85b]/15 bg-gradient-to-b from-[#17171d] to-[#111115] p-5 lg:sticky lg:top-36">
+          <div className="mb-4 text-sm font-bold uppercase tracking-[.18em] text-[#e5c66e]">Order Summary</div>
+          <div className="mb-4"><FreeDeliveryBar amount={Math.max(0, subtotal - discount)} /></div>
           <div className="max-h-56 space-y-2 overflow-y-auto text-sm">
             {lines.map((l) => {
               const p = products.get(l.productId);
@@ -270,10 +304,12 @@ function CheckoutInner() {
           </div>
           <button
             onClick={placeOrder}
-            className="mt-5 w-full rounded-md bg-gold py-3 font-bold text-black hover:bg-gold-dark"
+            className="mt-5 flex min-h-[54px] w-full items-center justify-center rounded-full bg-gradient-to-r from-[#e4c66e] to-[#c9a24a] font-bold text-black transition duration-[450ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] hover:brightness-110"
           >
-            Place Order
+            Place Order · {money(total)}
           </button>
+          <p className="mt-2 text-center text-[11px] leading-5 text-neutral-500">No card needed with Cash on Delivery. We confirm every order on WhatsApp.</p>
+          <div className="mt-4"><TrustBadges /></div>
         </aside>
       </div>
     </div>

@@ -3,7 +3,7 @@
 // Password gate first (default: onelove2026), then 6 tabs:
 // Products, Bulk Import, Payment Methods, Coupons/Offers, Orders, Settings.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Banner,
@@ -23,6 +23,7 @@ import {
 } from '@/lib/store';
 import { dropIdbRef, saveMediaBlob } from '@/lib/mediaStore';
 import { useMediaUrl } from '@/lib/useMediaUrl';
+import { pushToCloud } from '@/lib/cloud';
 
 /** Max gallery video size: 500MB (stored in IndexedDB, not localStorage). */
 const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
@@ -122,15 +123,31 @@ export default function AdminPage() {
   const [pw, setPw] = useState('');
   const [pwErr, setPwErr] = useState('');
   const [tab, setTab] = useState<(typeof TABS)[number]>('Products');
+  const [syncStatus, setSyncStatus] = useState('');
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const persist = (next: Db) => {
     saveDb(next);
     setDb(next);
+    // Debounced cloud sync (Supabase via /api/store). Local save always
+    // happens first, so offline edits are never lost.
+    if (syncTimer.current) clearTimeout(syncTimer.current);
+    setSyncStatus('Saving…');
+    syncTimer.current = setTimeout(async () => {
+      const pw = sessionStorage.getItem('onelove_admin_pw') || '';
+      if (!pw) {
+        setSyncStatus('Saved locally — log out & back in to enable cloud sync');
+        return;
+      }
+      const ok = await pushToCloud(next, pw);
+      setSyncStatus(ok ? '☁ Saved to cloud' : 'Offline — saved locally');
+    }, 800);
   };
 
   const login = () => {
     if (hashPassword(pw) === db.settings.adminPasswordHash) {
       localStorage.setItem('onelove_admin', '1');
+      sessionStorage.setItem('onelove_admin_pw', pw);
       setAuthed(true);
       setPwErr('');
     } else {
@@ -164,11 +181,15 @@ export default function AdminPage() {
 
   return (
     <div className="py-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gold">Admin Dashboard</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-serif text-2xl font-semibold text-[#f0d88b]">Admin Dashboard</h1>
+          {syncStatus && <p role="status" className="mt-1 text-xs text-neutral-400">{syncStatus}</p>}
+        </div>
         <button
           onClick={() => {
             localStorage.removeItem('onelove_admin');
+            sessionStorage.removeItem('onelove_admin_pw');
             setAuthed(false);
           }}
           className={btnGhost}

@@ -7,7 +7,7 @@ import { useWishlist } from '@/lib/wishlist';
 import { AdminNavButton } from './AdminLogin';
 import { SHOP_PHONE } from '@/lib/store';
 
-export const CATEGORIES = ['Girls', 'Boys', 'Gifts', 'Electronics', 'Fashion', 'Home'];
+export const CATEGORIES = ['Gifts', 'Cakes', 'Girls', 'Boys', 'Fashion', 'Home', 'Electronics'];
 
 function WishlistBadge() {
   const { count } = useWishlist();
@@ -45,7 +45,7 @@ export function Header() {
         </div>
       </div>
 
-      <div className={`border-b border-[#d9b85b]/15 transition duration-[450ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${scrolled ? 'bg-[#0d0d10]/[0.97] shadow-[0_16px_40px_rgba(0,0,0,.45)] backdrop-blur-xl' : 'bg-[#0d0d10]/95'}`}>
+      <div className={`border-b border-[#d9b85b]/15 transition duration-[450ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] ${scrolled ? 'bg-[#0d0d10] shadow-[0_16px_40px_rgba(0,0,0,.45)] backdrop-blur-xl' : 'bg-[#0d0d10]'}`}>
         <div className={`mx-auto flex max-w-7xl items-center gap-3 px-4 transition-all duration-[450ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] sm:gap-6 ${scrolled ? 'py-2 sm:py-2.5' : 'py-3 sm:py-4'}`}>
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             <span className="rounded-full p-[2px]" style={{background:'linear-gradient(135deg,#f0d88b,#8d6b27,#7139b8)'}}>

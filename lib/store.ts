@@ -1,5 +1,9 @@
 // ─────────────────────────────────────────────────────────────
-// ONE LOVE — client-side data layer (browser localStorage, no backend)
+// ONE LOVE — data layer. Today: browser localStorage (no backend).
+// Backend-ready: all reads/writes funnel through loadDb()/saveDb() below,
+// so a cloud adapter (e.g. Supabase: project URL + anon key via
+// NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY) can replace
+// these two functions without touching any page/component code.
 // All shop data (products, coupons, payments, orders, settings)
 // lives under one localStorage key: "onelove_db_v1".
 // ─────────────────────────────────────────────────────────────
@@ -129,7 +133,10 @@ export function hashPassword(pw: string): string {
   return (h1.toString(16) + h2.toString(16)).padStart(16, '0');
 }
 
-const pic = (seed: string) => `https://picsum.photos/seed/${seed}/600/600`;
+// Products without a real photo yet get the branded placeholder — never
+// random stock imagery that misrepresents the item.
+const pic = (_seed: string) => '/products/placeholder.svg';
+export const PLACEHOLDER_IMAGE = '/products/placeholder.svg';
 
 function seedDb(): Db {
   const products: Product[] = [
@@ -245,7 +252,15 @@ export function loadDb(): Db {
         for (const p of seedDb().products) {
           if (!have.has(p.id) && !gone.has(p.id)) { db.products.push(p); have.add(p.id); added++; }
         }
-        if (added > 0) {
+        // migrate: replace old random picsum images with branded placeholder
+        let migrated = 0;
+        for (const p of db.products) {
+          if (typeof p.image === 'string' && p.image.includes('picsum.photos')) { p.image = PLACEHOLDER_IMAGE; migrated++; }
+        }
+        for (const pr of db.promos || []) {
+          if (typeof pr.image === 'string' && pr.image.includes('picsum.photos')) { pr.image = PLACEHOLDER_IMAGE; migrated++; }
+        }
+        if (added > 0 || migrated > 0) {
           try { window.localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch { /* ignore */ }
         }
         return db;

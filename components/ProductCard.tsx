@@ -30,6 +30,9 @@ export function ProductCard({ p }: { p: Product }) {
           src={p.image}
           alt={p.name}
           loading="lazy"
+          decoding="async"
+          width={600}
+          height={705}
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           className={`h-full w-full object-cover transition duration-[600ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)] group-hover:scale-[1.055] ${loaded && !failed ? 'opacity-100' : 'opacity-0'}`}
