@@ -133,9 +133,9 @@ export function hashPassword(pw: string): string {
   return (h1.toString(16) + h2.toString(16)).padStart(16, '0');
 }
 
-// Products without a real photo yet get the branded placeholder — never
-// random stock imagery that misrepresents the item.
-const pic = (_seed: string) => '/products/placeholder.svg';
+// Branded placeholder, used only as an image-load fallback. The eight former
+// placeholder products now reuse the closest real photos already on the site
+// (per Daa, 2026-12-12: take product photos from the old website).
 export const PLACEHOLDER_IMAGE = '/products/placeholder.svg';
 
 function seedDb(): Db {
@@ -150,14 +150,14 @@ function seedDb(): Db {
     { id: 'p8', name: "Men's Luxury Gift Hamper", price: 5990, oldPrice: 7990, category: 'Gifts', image: '/products/mens-hamper.jpg', stock: 12, description: 'Premium gift hamper for him — shirt, luxury perfume, watch and grooming essentials in a "For You" keepsake box.', featured: true, flashSale: true, rating: 4.8 },
     { id: 'p9', name: 'Flower & Chocolate Gift Set', price: 2790, category: 'Gifts', image: '/products/flower-choco-set.jpg', stock: 20, description: 'Beautiful white flower bouquet paired with a luxury chocolate and perfume gift bag — double the delight.', rating: 4.6 },
     { id: 'p10', name: 'Mini Message Bottle with Dried Flowers', price: 990, oldPrice: 1290, category: 'Gifts', image: '/products/mini-bottle.jpg', stock: 40, description: 'Adorable mini glass bottle with tiny love scrolls, dried lavender and purple crystals — a sweet little surprise.', rating: 4.5 },
-    { id: 'p11', name: 'Stainless Steel Watch — Gold', price: 8990, oldPrice: 11990, category: 'Fashion', image: pic('onelove-watch'), stock: 15, description: 'Elegant gold-tone wristwatch with Japanese movement.', rating: 4.9 },
-    { id: 'p12', name: 'Aroma Diffuser with LED', price: 3890, category: 'Home', image: pic('onelove-diffuser'), stock: 26, description: 'Ultrasonic aroma diffuser with 7-colour LED mood light.', rating: 4.4 },
-    { id: 'p13', name: "Girls' Floral Summer Dress", price: 2990, oldPrice: 3990, category: 'Girls', image: pic('onelove-dress'), stock: 30, description: 'Pretty floral summer dress for girls — soft cotton, sizes 4-14.', rating: 4.6 },
-    { id: 'p14', name: "Girls' Hair Accessories Gift Set", price: 1290, category: 'Girls', image: pic('onelove-hairset'), stock: 55, description: '24-piece hair clips, bands and bows gift set in a golden box.', rating: 4.5 },
-    { id: 'p15', name: 'Cute Plush Teddy Bear (60cm)', price: 3490, oldPrice: 4490, category: 'Girls', image: pic('onelove-teddy'), stock: 20, description: 'Super-soft 60cm teddy bear — the perfect cuddly gift.', featured: true, rating: 4.8 },
-    { id: 'p16', name: "Boys' Graphic T-Shirt Pack (3 pcs)", price: 2490, oldPrice: 3290, category: 'Boys', image: pic('onelove-tees'), stock: 40, description: 'Pack of 3 cool graphic tees for boys — 100% cotton.', rating: 4.5 },
-    { id: 'p17', name: 'Remote Control Racing Car', price: 5990, oldPrice: 7990, category: 'Boys', image: pic('onelove-rccar'), stock: 18, description: 'High-speed RC racing car with 2.4GHz controller, 30-min playtime.', flashSale: true, rating: 4.7 },
-    { id: 'p18', name: "Boys' Digital Sports Watch", price: 4490, category: 'Boys', image: pic('onelove-sportwatch'), stock: 25, description: 'Shock-proof digital sports watch with alarm and stopwatch.', rating: 4.4 },
+    { id: 'p11', name: 'Stainless Steel Watch — Gold', price: 8990, oldPrice: 11990, category: 'Fashion', image: '/products/wa-17.jpg', stock: 15, description: 'Elegant gold-tone wristwatch with Japanese movement.', rating: 4.9 },
+    { id: 'p12', name: 'Aroma Diffuser with LED', price: 3890, category: 'Home', image: '/products/memory-jar-led.jpg', stock: 26, description: 'Ultrasonic aroma diffuser with 7-colour LED mood light.', rating: 4.4 },
+    { id: 'p13', name: "Girls' Floral Summer Dress", price: 2990, oldPrice: 3990, category: 'Girls', image: '/products/wa-33.jpg', stock: 30, description: 'Pretty floral summer dress for girls — soft cotton, sizes 4-14.', rating: 4.6 },
+    { id: 'p14', name: "Girls' Hair Accessories Gift Set", price: 1290, category: 'Girls', image: '/products/wa-25.jpg', stock: 55, description: '24-piece hair clips, bands and bows gift set in a golden box.', rating: 4.5 },
+    { id: 'p15', name: 'Cute Plush Teddy Bear (60cm)', price: 3490, oldPrice: 4490, category: 'Girls', image: '/products/wa-07.jpg', stock: 20, description: 'Super-soft 60cm teddy bear — the perfect cuddly gift.', featured: true, rating: 4.8 },
+    { id: 'p16', name: "Boys' Graphic T-Shirt Pack (3 pcs)", price: 2490, oldPrice: 3290, category: 'Boys', image: '/products/wa-14.jpg', stock: 40, description: 'Pack of 3 cool graphic tees for boys — 100% cotton.', rating: 4.5 },
+    { id: 'p17', name: 'Remote Control Racing Car', price: 5990, oldPrice: 7990, category: 'Boys', image: '/products/wa-21.jpg', stock: 18, description: 'High-speed RC racing car with 2.4GHz controller, 30-min playtime.', flashSale: true, rating: 4.7 },
+    { id: 'p18', name: "Boys' Digital Sports Watch", price: 4490, category: 'Boys', image: '/products/wa-16.jpg', stock: 25, description: 'Shock-proof digital sports watch with alarm and stopwatch.', rating: 4.4 },
 { id: 'p19', name: "Chocolate Truffle Birthday Cake", price: 3490, category: 'Cakes', image: '/products/wa-01.jpg', stock: 20, description: 'Rich chocolate truffle birthday cake with piped chocolate border, pearls and nut crunch. A decadent centrepiece for any birthday celebration.', rating: 4.6 },
     { id: 'p20', name: "Pink Daisy Birthday Cake", price: 3490, category: 'Cakes', image: '/products/wa-02.jpg', stock: 20, description: 'Pretty pink birthday cake decorated with daisies and pearl details. Sweet, soft and perfect for her special day.', rating: 4.7 },
     { id: 'p21', name: "Strawberry Cream Birthday Cake", price: 3790, category: 'Cakes', image: '/products/wa-03.jpg', stock: 20, description: 'Elegant white cream cake topped with fresh strawberries, baby\'s breath and pink ribbon bows. Fresh, romantic and delicious.', rating: 4.8 },
@@ -196,7 +196,7 @@ function seedDb(): Db {
     products,
     promos: [
       { id: 'promo1', title: 'Ferrero Rocher & Blue Rose Bouquet — Special Offer', image: '/products/ferrero-bouquet.jpg', price: 3490, oldPrice: 4490, offer: 'Festival Special −22%', description: 'Luxury Ferrero Rocher bouquet in blue satin roses — now at a special festival price. Limited stock!', date: new Date().toISOString() },
-      { id: 'promo2', title: 'RC Racing Car — Flash Deal', image: pic('onelove-rccar'), price: 5990, oldPrice: 7990, offer: 'Flash Deal −25%', description: 'High-speed remote control racing car. Grab it before the flash sale ends!', date: new Date().toISOString() },
+      { id: 'promo2', title: 'RC Racing Car — Flash Deal', image: '/products/wa-21.jpg', price: 5990, oldPrice: 7990, offer: 'Flash Deal −25%', description: 'High-speed remote control racing car. Grab it before the flash sale ends!', date: new Date().toISOString() },
     ],
     banners: [
       { id: 'b1', title: 'ONE LOVE Mega Sale', sub: 'Up to 40% off luxury gifts & more', cta: 'Shop Flash Sale', link: '/?flash=1', active: true },
@@ -254,11 +254,20 @@ export function loadDb(): Db {
         }
         // migrate: replace old random picsum images with branded placeholder
         let migrated = 0;
+        const seedImages = new Map(seedDb().products.map((sp) => [sp.id, sp.image]));
         for (const p of db.products) {
-          if (typeof p.image === 'string' && p.image.includes('picsum.photos')) { p.image = PLACEHOLDER_IMAGE; migrated++; }
+          if (typeof p.image === 'string' && (p.image.includes('picsum.photos') || p.image === PLACEHOLDER_IMAGE)) {
+            const seedImg = seedImages.get(p.id);
+            if (seedImg && seedImg !== PLACEHOLDER_IMAGE) { p.image = seedImg; migrated++; }
+            else if (p.image.includes('picsum.photos')) { p.image = PLACEHOLDER_IMAGE; migrated++; }
+          }
         }
         for (const pr of db.promos || []) {
-          if (typeof pr.image === 'string' && pr.image.includes('picsum.photos')) { pr.image = PLACEHOLDER_IMAGE; migrated++; }
+          if (typeof pr.image === 'string' && (pr.image.includes('picsum.photos') || pr.image === PLACEHOLDER_IMAGE)) {
+            const seedPromo = seedDb().promos.find((sp) => sp.id === pr.id);
+            pr.image = seedPromo && seedPromo.image !== PLACEHOLDER_IMAGE ? seedPromo.image : PLACEHOLDER_IMAGE;
+            migrated++;
+          }
         }
         if (added > 0 || migrated > 0) {
           try { window.localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch { /* ignore */ }
