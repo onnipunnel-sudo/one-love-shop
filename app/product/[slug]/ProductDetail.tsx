@@ -13,7 +13,7 @@ import { WishlistHeart } from '@/components/WishlistHeart';
 import { ShareButton } from '@/components/ShareButton';
 import { DELIVERY_FEE, FREE_DELIVERY_MIN, SHOP_WHATSAPP, money, productSlug, type Product } from '@/lib/store';
 
-const SITE_URL = 'https://one-love-shop.vercel.app';
+const SITE_URL = 'https://www.one-love.cv';
 
 function discountPct(price: number, oldPrice?: number): number | null {
   if (oldPrice && oldPrice > price) return Math.round((1 - price / oldPrice) * 100);

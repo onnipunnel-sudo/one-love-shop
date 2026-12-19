@@ -10,7 +10,7 @@ import { OrderNotifier } from '@/components/OrderNotifier';
 import { CloudSync } from '@/components/CloudSync';
 import './globals.css';
 
-const SITE_URL = 'https://one-love-shop.vercel.app';
+const SITE_URL = 'https://www.one-love.cv';
 const SITE_NAME = 'ONE LOVE';
 const DEFAULT_TITLE = 'ONE LOVE — Luxury Gifts & Lifestyle | Sri Lanka';
 const DEFAULT_DESC =

@@ -9,7 +9,7 @@ import { loadDb, money, productSlug, findBySlug, SHOP_CITY } from '@/lib/store';
 import { ProductDetail } from './ProductDetail';
 import { LocalProduct } from './LocalProduct';
 
-const SITE_URL = 'https://one-love-shop.vercel.app';
+const SITE_URL = 'https://www.one-love.cv';
 
 export function generateStaticParams() {
   const db = loadDb(); // seed data on server
