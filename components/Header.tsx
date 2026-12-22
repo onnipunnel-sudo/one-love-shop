@@ -7,7 +7,7 @@ import { useWishlist } from '@/lib/wishlist';
 import { AdminNavButton } from './AdminLogin';
 import { SHOP_PHONE } from '@/lib/store';
 
-export const CATEGORIES = ['Gifts', 'Cakes', 'Girls', 'Boys', 'Fashion', 'Home', 'Electronics'];
+export const CATEGORIES = ['Gifts', 'Cakes', 'Girls', 'Boys', 'Fashion', 'Home'];
 
 function WishlistBadge() {
   const { count } = useWishlist();

@@ -15,6 +15,7 @@ export interface Product {
   oldPrice?: number; // LKR, for discount display
   category: string;
   image: string; // URL or dataURL
+  images?: string[]; // optional extra gallery photos
   video?: string; // optional product video URL (mp4)
   stock: number;
   description: string;
@@ -88,6 +89,7 @@ export interface Promo {
   id: string;
   title: string;
   image: string; // URL or dataURL
+  images?: string[]; // optional extra gallery photos
   video?: string; // optional promo video URL or dataURL
   price: number; // LKR offer price
   oldPrice?: number; // LKR original price
@@ -329,3 +331,11 @@ export const DELIVERY_FEE = 350; // Rs. flat islandwide
 export const FREE_DELIVERY_MIN = 5000; // free delivery above this subtotal
 export const deliveryFeeFor = (subtotal: number): number =>
   subtotal >= FREE_DELIVERY_MIN ? 0 : DELIVERY_FEE;
+
+/** Estimated delivery window: order today -> +3 to +5 days (islandwide). */
+export function deliveryEstimate(from = new Date()): { start: Date; end: Date; label: string } {
+  const start = new Date(from); start.setDate(start.getDate() + 3);
+  const end = new Date(from); end.setDate(end.getDate() + 5);
+  const fmt = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return { start, end, label: `${fmt(start)} – ${fmt(end)}` };
+}

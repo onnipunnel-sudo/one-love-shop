@@ -49,7 +49,7 @@ function HomeInner() {
 
   const filtered = useMemo(() => {
     const list = db.products.filter((p) => {
-      if (cat && p.category !== cat && p.category !== 'All') return false;
+      if (cat && p.category.trim().toLowerCase() !== cat.trim().toLowerCase()) return false;
       if (q && !(p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(q))
         return false;
       return true;
@@ -157,6 +157,13 @@ function HomeInner() {
       </div>
 
       <TrustStrip />
+      <nav aria-label="Categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-3 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <Link href="/" aria-current={!cat ? 'page' : undefined} className={`flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${!cat ? 'border-[#d9b85b] bg-[#d9b85b] text-black' : 'border-white/15 text-neutral-200'}`}>All</Link>
+        {CATEGORIES.map((c) => (
+          <Link key={c} href={`/?cat=${encodeURIComponent(c)}`} aria-current={cat === c ? 'page' : undefined}
+            className={`flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${cat === c ? 'border-[#d9b85b] bg-[#d9b85b] text-black' : 'border-white/15 text-neutral-200'}`}>{c}</Link>
+        ))}
+      </nav>
       {!browsing && <CategoryTiles db={db} />}
       {!browsing && <BestSellers db={db} />}
 
@@ -166,7 +173,7 @@ function HomeInner() {
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.32em] text-[#e5c66e]/80">{cat ? 'Collection' : 'Search'}</p>
           <h2 className="mb-4 font-serif text-2xl font-semibold text-[#f0d88b] sm:text-3xl">
             {cat ? cat : `Results for "${params.get('q')}"`}{' '}
-            <span className="align-middle text-sm font-normal tracking-wide text-neutral-400">
+            <span aria-live="polite" className="align-middle text-sm font-normal tracking-wide text-neutral-400">
               {filtered.length} {filtered.length === 1 ? 'piece' : 'pieces'}
             </span>
           </h2>

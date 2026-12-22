@@ -6,12 +6,12 @@
 
 import Link from 'next/link';
 import { AddToCart, StickyBuyBar } from './AddToCart';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ProductCard } from '@/components/ProductCard';
 import { ProductReviews } from '@/components/ProductReviews';
 import { WishlistHeart } from '@/components/WishlistHeart';
 import { ShareButton } from '@/components/ShareButton';
-import { DELIVERY_FEE, FREE_DELIVERY_MIN, SHOP_WHATSAPP, money, productSlug, type Product } from '@/lib/store';
+import { DELIVERY_FEE, FREE_DELIVERY_MIN, SHOP_WHATSAPP, deliveryEstimate, money, productSlug, type Product } from '@/lib/store';
 
 const SITE_URL = 'https://www.one-love.cv';
 
@@ -31,8 +31,27 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
-  const [imgSrc, setImgSrc] = useState(product.image);
+  const gallery = Array.from(new Set([product.image, ...(product.images ?? [])].filter(Boolean)));
+  const [imgIdx, setImgIdx] = useState(0);
+  const [imgSrc, setImgSrc] = useState(gallery[0]);
   const [zoom, setZoom] = useState(false);
+  const [lightbox, setLightbox] = useState(false);
+  const [eta, setEta] = useState('');
+  useEffect(() => { setEta(deliveryEstimate().label); }, []);
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(false);
+      if (e.key === 'ArrowRight') setImgIdx((i) => (i + 1) % gallery.length);
+      if (e.key === 'ArrowLeft') setImgIdx((i) => (i - 1 + gallery.length) % gallery.length);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightbox, gallery.length]);
+  useEffect(() => { setImgSrc(gallery[imgIdx]); setZoom(false); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imgIdx]);
   const pct = discountPct(product.price, product.oldPrice);
   const canonical = `${SITE_URL}/product/${productSlug(product.name)}/`;
 
@@ -81,6 +100,14 @@ export function ProductDetail({ product, related }: { product: Product; related:
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL + '/' },
+          { '@type': 'ListItem', position: 2, name: product.category, item: `${SITE_URL}/?cat=${encodeURIComponent(product.category)}` },
+          { '@type': 'ListItem', position: 3, name: product.name, item: canonical },
+        ],
+      }) }} />
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-400">
         <Link href="/" className="inline-flex min-h-[36px] items-center hover:text-[#f0d88b]">Home</Link>
         <span aria-hidden>/</span>
@@ -90,6 +117,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
       </nav>
 
       <div className="mt-4 grid gap-8 md:grid-cols-2">
+        <div>
         <div className="relative overflow-hidden rounded-3xl border border-[#d9b85b]/15 bg-[#17171c]">
           <button type="button" onClick={() => setZoom((z) => !z)} aria-pressed={zoom}
             aria-label={zoom ? 'Zoom out product photo' : 'Zoom in product photo'}
@@ -113,6 +141,29 @@ export function ProductDetail({ product, related }: { product: Product; related:
               ⚡ FLASH SALE
             </span>
           )}
+          <button type="button" onClick={() => setLightbox(true)} aria-label="View photo full screen"
+            className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-black/55 text-lg text-white backdrop-blur hover:bg-black/80">⛶</button>
+        </div>
+        {gallery.length > 1 && (
+          <div className="mt-3 flex gap-2" role="tablist" aria-label="Product photos">
+            {gallery.map((src, i) => (
+              <button key={src + i} role="tab" aria-selected={i === imgIdx} aria-label={`Photo ${i + 1} of ${gallery.length}`}
+                onClick={() => setImgIdx(i)}
+                className={`h-16 w-16 overflow-hidden rounded-xl border-2 ${i === imgIdx ? 'border-[#d9b85b]' : 'border-white/10 opacity-70 hover:opacity-100'}`}>
+                <img src={src} alt="" width={64} height={64} loading="lazy" className="h-full w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+        {lightbox && (
+          <div role="dialog" aria-modal="true" aria-label={`${product.name} photo viewer`}
+            className="fixed inset-0 z-[90] grid place-items-center bg-black/92 p-4" onClick={() => setLightbox(false)}>
+            <img src={imgSrc} alt={product.name} className="max-h-[88vh] w-auto max-w-full rounded-2xl object-contain" />
+            <button type="button" aria-label="Close photo viewer" autoFocus
+              className="absolute right-4 top-4 grid h-12 w-12 place-items-center rounded-full bg-white/10 text-2xl text-white">×</button>
+            {gallery.length > 1 && <p className="absolute bottom-5 text-sm text-neutral-300">{imgIdx + 1} / {gallery.length} · ← → keys</p>}
+          </div>
+        )}
         </div>
 
         <div>
@@ -172,6 +223,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
 
           <div className="mt-4 rounded-2xl border border-white/[0.07] bg-gradient-to-b from-[#17171d] to-[#111115] p-4 text-sm leading-6 text-neutral-300">
             <div className="flex justify-between gap-3"><span>Islandwide delivery</span><b className="text-neutral-100">{product.price >= FREE_DELIVERY_MIN ? 'FREE for this item' : `${money(DELIVERY_FEE)} · free over ${money(FREE_DELIVERY_MIN)}`}</b></div>
+            <div className="flex justify-between gap-3"><span>Estimated delivery</span><b className="text-neutral-100">{eta || '3–5 days'}</b></div>
             <div className="flex justify-between gap-3"><span>Payment</span><b className="text-neutral-100">Cash on Delivery</b></div>
             <div className="flex justify-between gap-3"><span>Returns</span><b className="text-neutral-100">7-day easy returns</b></div>
             <a href={`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(`Hi ONE LOVE! I have a question about "${product.name}" (${money(product.price)}).`)}`}

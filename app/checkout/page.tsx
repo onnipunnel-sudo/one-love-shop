@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useCart } from '@/lib/cart';
 import { validateCoupon } from '@/lib/coupon';
-import { Order, SHOP_WHATSAPP, deliveryFeeFor, loadDb, money, saveDb, uid } from '@/lib/store';
+import { Order, SHOP_WHATSAPP, deliveryEstimate, deliveryFeeFor, loadDb, money, saveDb, uid } from '@/lib/store';
 import { FreeDeliveryBar, TrustBadges } from '@/components/FreeDeliveryBar';
 import { pushOrderToCloud } from '@/lib/cloud';
 
@@ -308,6 +308,7 @@ function CheckoutInner() {
           >
             Place Order · {money(total)}
           </button>
+          <p className="mt-3 text-center text-xs text-neutral-300">🚚 Estimated delivery: <b className="text-[#f0d88b]">{deliveryEstimate().label}</b></p>
           <p className="mt-2 text-center text-[11px] leading-5 text-neutral-500">No card needed with Cash on Delivery. We confirm every order on WhatsApp.</p>
           <div className="mt-4"><TrustBadges /></div>
         </aside>

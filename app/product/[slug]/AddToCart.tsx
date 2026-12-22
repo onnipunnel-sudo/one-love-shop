@@ -29,7 +29,10 @@ export function AddToCart({ productId, stock }: { productId: string; stock: numb
           >
             −
           </button>
-          <span className="w-10 text-center tabular-nums">{qty}</span>
+          <label className="sr-only" htmlFor="ol-qty">Quantity</label>
+          <input id="ol-qty" type="number" inputMode="numeric" min={1} max={stock || 99} value={qty}
+            onChange={(e) => setQty(Math.max(1, Math.min(stock || 99, Number(e.target.value) || 1)))}
+            className="h-11 w-14 bg-transparent text-center tabular-nums outline-none" />
           <button
             onClick={() => setQty((v) => Math.min(stock || 99, v + 1))}
             className="grid h-11 w-11 place-items-center text-lg hover:text-[#f0d88b]"
@@ -40,6 +43,7 @@ export function AddToCart({ productId, stock }: { productId: string; stock: numb
         </div>
       </div>
 
+      <p aria-live="polite" className="sr-only">{added ? `${qty} added to cart` : ''}</p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <button
           onClick={doAdd}
